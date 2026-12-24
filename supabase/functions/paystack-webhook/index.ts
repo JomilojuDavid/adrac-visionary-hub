@@ -1,6 +1,6 @@
 // Paystack webhook handler with HMAC SHA512 signature verification.
 // Configure this URL in Paystack dashboard:
-//   https://uealhlkmvahfyaxbvivq.supabase.co/functions/v1/paystack-webhook
+//   https://nywumlfwdvvryhdfopsj.supabase.co/functions/v1/paystack-webhook
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { createHmac } from "node:crypto";
 

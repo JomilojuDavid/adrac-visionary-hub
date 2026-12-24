@@ -1,4 +1,4 @@
-project_id = "uealhlkmvahfyaxbvivq"
+project_id = "nywumlfwdvvryhdfopsj"
 
 [functions.paystack-webhook]
 verify_jwt = false
