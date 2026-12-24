@@ -26,6 +26,8 @@ const JobListings = lazy(() => import("./pages/JobListings"));
 const PostJob = lazy(() => import("./pages/PostJob"));
 const JobDetail = lazy(() => import("./pages/JobDetail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const AccaTrainingContinuation = lazy(() => import("./pages/AccaTrainingContinuation"));
+const AccaTrainingAdmin = lazy(() => import("./pages/AccaTrainingAdmin"));
 
 const queryClient = new QueryClient();
 
@@ -83,6 +85,8 @@ const App = () => (
             <Route path="/services" element={<Services />} />
             <Route path="/training" element={<Training />} />
             <Route path="/training/register/:trainingId" element={<TrainingRegistration />} />
+            <Route path="/training/acca-sustainability/continue" element={<AccaTrainingContinuation />} />
+            <Route path="/admin/acca-training" element={<AccaTrainingAdmin />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/founder" element={<FounderProfile />} />
             <Route path="/insights" element={<Insights />} />

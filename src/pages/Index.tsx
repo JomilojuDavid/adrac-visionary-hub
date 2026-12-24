@@ -16,6 +16,7 @@ import founderImage from "@/assets/3.jpg";
 import businessSchoolImage from "@/assets/business-school.jpg";
 import defactImage from "@/assets/defact-consult.jpg";
 import { useEffect, useState } from "react";
+import AccaTrainingAdvert from "@/components/training/AccaTrainingAdvert";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -200,6 +201,8 @@ const Index = () => {
           </motion.div>
         </div>
       </section>
+
+      <AccaTrainingAdvert />
 
       {/* What We Do */}
       <section className="section-padding bg-background">

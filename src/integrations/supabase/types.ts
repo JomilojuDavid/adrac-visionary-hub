@@ -14,6 +14,95 @@ export type Database = {
   }
   public: {
     Tables: {
+      adrac_admin_users: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "adrac_admin_users_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedSchema: "auth"
+          },
+        ]
+      }
+      adrac_training_registrations: {
+        Row: {
+          academic_qualification: string
+          continuation_token_expiry: string
+          continuation_token_hash: string
+          created_at: string
+          delegate_name: string
+          designation: string
+          email_address: string
+          id: string
+          idempotency_key: string
+          mobile_number: string
+          office_address: string
+          organisation_name: string
+          payment_date: string
+          payment_declaration_timestamp: string | null
+          payment_status: string
+          professional_qualification: string
+          registration_reference: string
+          registration_status: string
+          updated_at: string
+        }
+        Insert: {
+          academic_qualification: string
+          continuation_token_expiry: string
+          continuation_token_hash: string
+          created_at?: string
+          delegate_name: string
+          designation: string
+          email_address: string
+          id?: string
+          idempotency_key: string
+          mobile_number: string
+          office_address: string
+          organisation_name: string
+          payment_date: string
+          payment_declaration_timestamp?: string | null
+          payment_status?: string
+          professional_qualification: string
+          registration_reference: string
+          registration_status?: string
+          updated_at?: string
+        }
+        Update: {
+          academic_qualification?: string
+          continuation_token_expiry?: string
+          continuation_token_hash?: string
+          created_at?: string
+          delegate_name?: string
+          designation?: string
+          email_address?: string
+          id?: string
+          idempotency_key?: string
+          mobile_number?: string
+          office_address?: string
+          organisation_name?: string
+          payment_date?: string
+          payment_declaration_timestamp?: string | null
+          payment_status?: string
+          professional_qualification?: string
+          registration_reference?: string
+          registration_status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           amount_kobo: number
