@@ -28,7 +28,7 @@ const housePricing = [
   {
     name: "Arnold House",
     rooms: [
-      { label: "1 Bedroom", price: "₦25,000" },
+      { label: "1 Bedroom", price: "₦30,000" },
       { label: "2 Bedroom", price: "₦50,000" },
     ],
   },
