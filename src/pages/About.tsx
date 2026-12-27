@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  type AnimationPlaybackControls,
   useMotionValue,
   useInView,
   animate,
@@ -50,7 +51,7 @@ const CountUp = ({ from = 0, to, duration = 2, suffix = "" }: CountUpProps) => {
   const [display, setDisplay] = useState(String(from));
 
   useEffect(() => {
-    let controls: any;
+    let controls: AnimationPlaybackControls | undefined;
 
     if (isInView) {
       motionValue.set(from);

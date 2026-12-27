@@ -4,8 +4,29 @@ import Layout from "@/components/layout/Layout";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { MapPin, Phone, Mail, Send } from "lucide-react";
 
+type ContactForm = {
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+};
+
+type ContactTextField = {
+  label: string;
+  key: Exclude<keyof ContactForm, "message">;
+  type: React.HTMLInputTypeAttribute;
+};
+
+const contactTextFields: ContactTextField[] = [
+  { label: "Full Name", key: "name", type: "text" },
+  { label: "Email", key: "email", type: "email" },
+  { label: "Phone", key: "phone", type: "tel" },
+  { label: "Subject", key: "subject", type: "text" },
+];
+
 const Contact = () => {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
+  const [form, setForm] = useState<ContactForm>({ name: "", email: "", phone: "", subject: "", message: "" });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,18 +100,13 @@ const Contact = () => {
             <div>
               <form onSubmit={handleSubmit} className="bg-card border border-border rounded-xl p-8 space-y-5">
                 <h3 className="text-xl font-heading font-bold text-card-foreground mb-2">Send a Message</h3>
-                {[
-                  { label: "Full Name", key: "name", type: "text" },
-                  { label: "Email", key: "email", type: "email" },
-                  { label: "Phone", key: "phone", type: "tel" },
-                  { label: "Subject", key: "subject", type: "text" },
-                ].map((f) => (
+                {contactTextFields.map((f) => (
                   <div key={f.key}>
                     <label className="block text-sm font-heading font-medium text-foreground mb-1.5">{f.label}</label>
                     <input
                       type={f.type}
                       required
-                      value={(form as any)[f.key]}
+                      value={form[f.key]}
                       onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
                       className="w-full bg-background border border-input rounded-lg px-4 py-3 text-sm text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                     />

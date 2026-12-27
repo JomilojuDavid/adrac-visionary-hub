@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { parseRssFeedResponse, type RssFeedItem } from "@/lib/rss";
 
 interface Article {
   title: string;
@@ -14,9 +15,9 @@ const PunchNewsFeed = () => {
       const res = await fetch(
         "https://api.rss2json.com/v1/api.json?rss_url=https://punchng.com/feed/"
       );
-      const data = await res.json();
+      const data: unknown = await res.json();
 
-      const formatted = data.items.slice(0, 6).map((item: any) => ({
+      const formatted = parseRssFeedResponse(data).slice(0, 6).map((item: RssFeedItem) => ({
         title: item.title,
         link: item.link,
         pubDate: item.pubDate,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { parseRssFeedResponse, type RssFeedItem } from "@/lib/rss";
 
 interface Article {
   title: string;
@@ -27,13 +28,13 @@ export default function LatestInsights() {
         const results = await Promise.allSettled(
           SOURCES.map((s) =>
             fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(s.url)}`)
-              .then((r) => r.json())
-              .then((d) =>
-                (d.items || []).slice(0, 3).map((item: any) => ({
+              .then((r): Promise<unknown> => r.json())
+              .then((data) =>
+                parseRssFeedResponse(data).slice(0, 3).map((item: RssFeedItem) => ({
                   title: item.title,
                   link: item.link,
                   pubDate: new Date(item.pubDate).toDateString(),
-                  contentSnippet: stripHtml(item.description).slice(0, 160),
+                  contentSnippet: stripHtml(item.description ?? "").slice(0, 160),
                   source: s.name,
                 }))
               )

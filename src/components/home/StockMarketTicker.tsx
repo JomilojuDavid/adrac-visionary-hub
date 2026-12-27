@@ -9,6 +9,28 @@ interface Stock {
   changePercent: number;
 }
 
+interface StockQuote {
+  symbol: string;
+  price: number;
+}
+
+interface ExchangeRateResponse {
+  rates?: {
+    NGN?: number;
+  };
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const isStockQuote = (value: unknown): value is StockQuote => {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return typeof value.symbol === "string" && typeof value.price === "number";
+};
+
 // Realistic fallback stocks (USD prices) — shown when API fails or is rate-limited
 const FALLBACK_STOCKS_USD: Stock[] = [
   { symbol: "AAPL", price: 185.5, change: 1.25, changePercent: 0.68 },
@@ -40,7 +62,7 @@ const StockMarketTicker = () => {
         const fxRes = await fetch(
           "https://api.exchangerate.host/latest?base=USD"
         );
-        const fxData = await fxRes.json();
+        const fxData: ExchangeRateResponse = await fxRes.json();
         ngnRate = fxData.rates?.NGN ?? 1;
       } catch (err) {
         console.error("Exchange rate API error:", err);
@@ -53,26 +75,30 @@ const StockMarketTicker = () => {
         const stockRes = await fetch(
           `https://financialmodelingprep.com/api/v3/quote-short/${stockSymbols}?apikey=demo`
         );
-        const stockData = await stockRes.json();
+        const stockData: unknown = await stockRes.json();
 
         // Guard against non-array (rate-limit / error) responses
-        if (Array.isArray(stockData) && stockData.length > 0) {
-          const formatted: Stock[] = stockData.map((s: any) => {
-            const price = (s.price ?? 100) * ngnRate;
-            const changeRaw = (Math.random() - 0.5) * price * 0.02;
-            const changePercent = (changeRaw / price) * 100;
-            return {
-              symbol: s.symbol,
-              price,
-              change: changeRaw,
-              changePercent,
-            };
-          });
-          setStocks(formatted);
-        } else {
-          // Rate-limited or error → use fallback data
-          setStocks(convertToNgn(FALLBACK_STOCKS_USD, ngnRate));
+        if (Array.isArray(stockData)) {
+          const quotes = stockData.filter(isStockQuote);
+          if (quotes.length > 0) {
+            const formatted: Stock[] = quotes.map((s) => {
+              const price = s.price * ngnRate;
+              const changeRaw = (Math.random() - 0.5) * price * 0.02;
+              const changePercent = (changeRaw / price) * 100;
+              return {
+                symbol: s.symbol,
+                price,
+                change: changeRaw,
+                changePercent,
+              };
+            });
+            setStocks(formatted);
+            return;
+          }
         }
+
+        // Rate-limited or error → use fallback data
+        setStocks(convertToNgn(FALLBACK_STOCKS_USD, ngnRate));
       } catch (err) {
         console.error("Stock API error:", err);
         setStocks(convertToNgn(FALLBACK_STOCKS_USD, ngnRate));

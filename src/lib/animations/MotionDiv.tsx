@@ -1,12 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ReactNode } from "react";
+import { motion, type Variants } from "framer-motion";
+import { type ReactNode } from "react";
 
 interface MotionDivProps {
   children: ReactNode;
   className?: string;
-  variant?: any;
+  variant?: Variants;
 }
 
 const MotionDiv = ({

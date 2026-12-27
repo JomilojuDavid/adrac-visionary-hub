@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import Layout from "@/components/layout/Layout";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ArrowRight, BookOpen, Calendar, Tag } from "lucide-react";
+import { parseRssFeedResponse, type RssFeedItem } from "@/lib/rss";
 
 // Categories (existing)
 const categories = ["All", "IFRS Standards", "Governance", "Audit", "Public Sector", "Tax", "Ethics", "Forensics"];
@@ -14,6 +15,8 @@ interface Article {
   contentSnippet: string;
   category?: string;
 }
+
+type ArticleWithCategory = Article & { category: string };
 
 const Insights = () => {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -38,13 +41,13 @@ const Insights = () => {
         const results = await Promise.allSettled(
           SOURCES.map((s) =>
             fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(s.url)}`)
-              .then((r) => r.json())
-              .then((d) =>
-                (d.items || []).slice(0, 6).map((item: any) => ({
+              .then((r): Promise<unknown> => r.json())
+              .then((data) =>
+                parseRssFeedResponse(data).slice(0, 6).map((item: RssFeedItem) => ({
                   title: item.title,
                   link: item.link,
                   pubDate: new Date(item.pubDate).toDateString(),
-                  contentSnippet: stripHtml(item.description).slice(0, 220),
+                  contentSnippet: stripHtml(item.description ?? "").slice(0, 220),
                   category: s.name,
                 }))
               )
@@ -52,7 +55,10 @@ const Insights = () => {
         );
 
         const merged: Article[] = results
-          .filter((r): r is PromiseFulfilledResult<Article[]> => r.status === "fulfilled")
+          .filter(
+            (r): r is PromiseFulfilledResult<ArticleWithCategory[]> =>
+              r.status === "fulfilled",
+          )
           .flatMap((r) => r.value)
           .sort(() => Math.random() - 0.5);
 

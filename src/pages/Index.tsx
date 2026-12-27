@@ -17,6 +17,7 @@ import businessSchoolImage from "@/assets/business-school.jpg";
 import defactImage from "@/assets/defact-consult.jpg";
 import { useEffect, useState } from "react";
 import AccaTrainingAdvert from "@/components/training/AccaTrainingAdvert";
+import { parseRssFeedResponse, type RssFeedItem } from "@/lib/rss";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -70,6 +71,8 @@ interface Article {
   category?: string;
 }
 
+type ArticleWithCategory = Article & { category: string };
+
 const Index = () => {
   const [latestNews, setLatestNews] = useState<Article[]>([]);
 
@@ -89,13 +92,13 @@ const Index = () => {
         const results = await Promise.allSettled(
           sources.map((source) =>
             fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`)
-              .then((response) => response.json())
+              .then((response): Promise<unknown> => response.json())
               .then((data) =>
-                (data.items || []).slice(0, 3).map((item: any) => ({
+                parseRssFeedResponse(data).slice(0, 3).map((item: RssFeedItem) => ({
                   title: item.title,
                   link: item.link,
                   pubDate: new Date(item.pubDate).toDateString(),
-                  contentSnippet: stripHtml(item.description).slice(0, 160),
+                  contentSnippet: stripHtml(item.description ?? "").slice(0, 160),
                   category: source.name,
                 }))
               )
@@ -103,7 +106,10 @@ const Index = () => {
         );
 
         const merged: Article[] = results
-          .filter((result): result is PromiseFulfilledResult<Article[]> => result.status === "fulfilled")
+          .filter(
+            (result): result is PromiseFulfilledResult<ArticleWithCategory[]> =>
+              result.status === "fulfilled",
+          )
           .flatMap((result) => result.value);
         const seen = new Set<string>();
         const top: Article[] = [];

@@ -6,6 +6,19 @@ const corsHeaders = {
 const CLOUD_NAME = "dwxlbgncw";
 const FOLDER = "";
 
+interface CloudinaryResource {
+  asset_id?: string;
+  public_id: string;
+  secure_url: string;
+  width?: number;
+  height?: number;
+  created_at?: string;
+}
+
+interface CloudinarySearchResponse {
+  resources?: CloudinaryResource[];
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -55,7 +68,7 @@ Deno.serve(async (req) => {
         const txt = await r.text();
         throw new Error(`Cloudinary ${resourceType} fetch failed [${r.status}]: ${txt}`);
       }
-      const data = await r.json();
+      const data: CloudinarySearchResponse = await r.json();
       return data.resources ?? [];
     };
 
@@ -66,7 +79,9 @@ Deno.serve(async (req) => {
         `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/folders`,
         { headers: { Authorization: `Basic ${auth}` } },
       );
-      const folders = foldersRes.ok ? await foldersRes.json() : { error: await foldersRes.text() };
+      const folders: unknown = foldersRes.ok
+        ? await foldersRes.json()
+        : { error: await foldersRes.text() };
       return new Response(
         JSON.stringify({
           folderQueried: folderParam,
@@ -80,7 +95,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const images = imgs.map((r: any) => ({
+    const images = imgs.map((r) => ({
       id: r.asset_id ?? r.public_id,
       src: r.secure_url,
       width: r.width,
@@ -88,7 +103,7 @@ Deno.serve(async (req) => {
       created_at: r.created_at,
     }));
 
-    const videos = vids.map((r: any) => ({
+    const videos = vids.map((r) => ({
       id: r.asset_id ?? r.public_id,
       src: r.secure_url,
       poster: `https://res.cloudinary.com/${CLOUD_NAME}/video/upload/so_0/${r.public_id}.jpg`,
