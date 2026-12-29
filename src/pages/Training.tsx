@@ -21,7 +21,7 @@ const Training = () => {
 
       <section id="calendar" className="section-padding bg-background">
         <div className="container-narrow mx-auto">
-          <SectionHeading title="Training Calendar" subtitle="Upcoming programmes for 2026. Click Register to sign up." />
+          <SectionHeading title="Training Calendar" subtitle="Upcoming programmes. Click Register to sign up." />
           <div className="space-y-4">
             {trainingEvents.map((evt, i) => (
               <motion.div
@@ -42,7 +42,7 @@ const Training = () => {
                   </div>
                 </div>
                 <a
-                  href="https://tinyurl.com/FRC-Training-Valuation"
+                  href={evt.registrationUrl ?? "https://tinyurl.com/FRC-Training-Valuation"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-cta hover:bg-cta/90 text-cta-foreground font-heading font-semibold px-5 py-2.5 rounded-lg transition-all text-sm shrink-0"

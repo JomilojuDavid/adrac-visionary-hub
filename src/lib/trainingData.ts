@@ -15,6 +15,7 @@ export interface TrainingEvent {
   type: "In-Person" | "Virtual" | "Hybrid";
   description?: string;
   fee?: string;
+  registrationUrl?: string;
   /** Customisable form fields — edit per training as needed */
   formFields: TrainingFormField[];
 }
@@ -33,6 +34,18 @@ const defaultFormFields: TrainingFormField[] = [
 ];
 
 export const trainingEvents: TrainingEvent[] = [
+  {
+    id: "acca-sustainability-march-2027",
+    title: "ACCA Sustainability Certification and Professional Diploma Preparation Programme",
+    date: "22–26 March 2027",
+    location: "Arnold's Training & Retreat Centre, Mowe, Ogun State",
+    type: "In-Person",
+    fee: "₦650,000 per participant",
+    description:
+      "A 5-day intensive programme for sustainability professionals seeking internationally recognised ACCA sustainability qualifications and preparation for FRC Nigeria registration requirements.",
+    registrationUrl: "/#acca-sustainability",
+    formFields: [...defaultFormFields],
+  },
   {
     id: "frc-lagos-june-2026",
     title: "FRC & ADRAC 2-Day Capacity Building – Lagos",
