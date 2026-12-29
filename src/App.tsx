@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 const Index = lazy(() => import("./pages/Index"));
 const About = lazy(() => import("./pages/About"));
@@ -30,6 +30,30 @@ const AccaTrainingContinuation = lazy(() => import("./pages/AccaTrainingContinua
 const AccaTrainingAdmin = lazy(() => import("./pages/AccaTrainingAdmin"));
 
 const queryClient = new QueryClient();
+
+const HashScroll = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    let attempts = 0;
+    let timer: number;
+    const scrollToHash = () => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.scrollIntoView({ block: "start" });
+      } else if (attempts < 20) {
+        attempts += 1;
+        timer = window.setTimeout(scrollToHash, 50);
+      }
+    };
+    timer = window.setTimeout(scrollToHash, 50);
+    return () => window.clearTimeout(timer);
+  }, [location.hash, location.pathname]);
+
+  return null;
+};
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
@@ -78,6 +102,7 @@ const App = () => (
       <Sonner />
       <CustomCursor />
       <BrowserRouter>
+        <HashScroll />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Index />} />

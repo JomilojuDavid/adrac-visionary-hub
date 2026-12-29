@@ -35,6 +35,7 @@ const navItems: NavItem[] = [
     children: [
       { label: "Training & Programmes", path: "/training" },
       { label: "Training Calendar", path: "/training#calendar" },
+      { label: "ACCA Sustainability Programme", path: "/#acca-sustainability", noNotice: true },
       { label: "Media & Gallery", path: "/media-gallery", noNotice: true },
     ],
   },

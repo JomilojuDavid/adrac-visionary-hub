@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Copy, Loader2, Mail, ShieldCheck } from "lucide-react";
+import { Copy, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { buildContinuationUrl } from "@/lib/accaRegistration";
@@ -42,6 +49,7 @@ const AccaTrainingContinuation = () => {
   const [paymentDeclared, setPaymentDeclared] = useState(false);
   const [paymentCompleted, setPaymentCompleted] = useState(false);
   const [showNoPayment, setShowNoPayment] = useState(false);
+  const [showCongratulations, setShowCongratulations] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -64,7 +72,8 @@ const AccaTrainingContinuation = () => {
           throw new Error(data?.error || invokeError?.message || "This continuation link is invalid or has expired.");
         }
         setRegistration(data.registration);
-        setPaymentDeclared(data.registration.registrationStatus === "AWAITING_PAYMENT_VERIFICATION");
+        const declared = data.registration.registrationStatus === "AWAITING_PAYMENT_VERIFICATION";
+        setPaymentDeclared(declared);
         setPaymentCompleted(
           data.registration.registrationStatus === "COMPLETED" &&
           data.registration.paymentStatus === "PAYMENT_VERIFIED",
@@ -98,6 +107,7 @@ const AccaTrainingContinuation = () => {
       }
       setPaymentDeclared(true);
       setShowNoPayment(false);
+      setShowCongratulations(true);
     } catch (declareError) {
       toast({
         title: "Unable to record payment declaration",
@@ -135,8 +145,8 @@ const AccaTrainingContinuation = () => {
                 <div className="flex items-center gap-3">
                   <ShieldCheck className="w-7 h-7 text-gold" />
                   <div>
-                    <p className="text-xs text-primary-foreground/70">Registration reference</p>
-                    <h1 className="text-2xl font-heading font-bold">{registration.registrationReference}</h1>
+                    <p className="text-xs text-primary-foreground/70">Saved registration</p>
+                    <h1 className="text-2xl font-heading font-bold">Your registration details</h1>
                   </div>
                 </div>
                 <p className="mt-4 text-sm text-primary-foreground/80">
@@ -175,20 +185,11 @@ const AccaTrainingContinuation = () => {
                 </div>
               ) : paymentDeclared ? (
                 <div className="rounded-2xl border border-primary/20 bg-card p-6 md:p-8 text-center">
-                  <h2 className="text-3xl text-primary">THANK YOU!</h2>
-                  <p className="mt-2 font-heading font-semibold">KINDLY SEND PROOF OF PAYMENT TO:</p>
-                  <div className="mt-4 flex items-center justify-center gap-2">
-                    <a href="mailto:info@adracconsulting.com" className="inline-flex items-center gap-2 text-lg font-heading font-semibold text-cta hover:underline">
-                      <Mail className="w-5 h-5" /> info@adracconsulting.com
-                    </a>
-                    <Button type="button" size="sm" variant="outline" onClick={() => copyText("info@adracconsulting.com", "Email address", toast)}>
-                      <Copy className="w-3 h-3" />
-                    </Button>
-                  </div>
-                  <p className="mt-5 text-sm text-muted-foreground">
-                    Your registration details have been received successfully. Kindly forward your proof of payment to the email address above for payment verification. Your registration will be confirmed after ADRAC verifies your payment.
+                  <h2 className="text-3xl text-primary">PAYMENT DECLARED</h2>
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    Your payment declaration has been recorded. Your registration is awaiting payment verification.
                   </p>
-                  <p className="mt-4 text-sm font-heading font-semibold text-primary">Your registration is awaiting payment verification.</p>
+                  <Button className="mt-5" onClick={() => setShowCongratulations(true)}>View registrant ID</Button>
                 </div>
               ) : showNoPayment ? (
                 <div className="rounded-2xl border bg-card p-6 md:p-8 text-center">
@@ -219,6 +220,59 @@ const AccaTrainingContinuation = () => {
           )}
         </div>
       </section>
+
+      <Dialog open={showCongratulations} onOpenChange={setShowCongratulations}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-3xl text-primary">CONGRATULATIONS!</DialogTitle>
+            <DialogDescription className="text-base font-heading font-semibold">
+              Your payment declaration has been recorded.
+            </DialogDescription>
+          </DialogHeader>
+          {registration && (
+            <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-5 text-center">
+              <p className="text-sm text-muted-foreground">Your unique registrant ID</p>
+              <div className="mt-2 flex items-center justify-center gap-2">
+                <p className="text-xl md:text-2xl font-heading font-bold text-primary break-all">
+                  {registration.registrationReference}
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => copyText(registration.registrationReference, "Registrant ID", toast)}
+                >
+                  <Copy className="w-3 h-3" />
+                </Button>
+              </div>
+            </div>
+          )}
+          <p className="mt-5 text-sm text-muted-foreground text-center">
+            Keep your registrant ID safe. Your registration is now awaiting payment verification.
+          </p>
+          <div className="mt-4 rounded-lg border border-amber-400/60 bg-amber-50 p-4 text-left text-sm text-amber-950">
+            <p className="font-heading font-bold">IMPORTANT:</p>
+            <p className="mt-1">
+              Present this unique registrant ID at the registration stand at the training venue.
+              It will be used to verify the proof of payment you made.
+            </p>
+          </div>
+          {registration && (
+            <a
+              href={`https://wa.me/2348035487820?text=${encodeURIComponent(
+                `Hello ADRAC, I have made payment for my ACCA Sustainability Programme registration. My registrant ID is ${registration.registrationReference}.`,
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-5 py-3 font-heading font-semibold text-white hover:bg-[#1ebe5d]"
+            >
+              <MessageCircle className="w-5 h-5" />
+              Send proof of payment to 08035487820
+            </a>
+          )}
+          <Button className="mt-5 w-full" onClick={() => setShowCongratulations(false)}>Close</Button>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 };

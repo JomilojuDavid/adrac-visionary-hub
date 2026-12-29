@@ -5,10 +5,9 @@ import {
   Check,
   Clipboard,
   Copy,
-  ExternalLink,
   Loader2,
-  Mail,
   MapPin,
+  MessageCircle,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -192,12 +191,12 @@ const AccaTrainingAdvert = () => {
     <>
       <section id="acca-sustainability" className="section-padding bg-gradient-to-br from-[#eef6df] via-white to-[#e5f2ff]">
         <div className="container-narrow mx-auto">
-          <div className="grid lg:grid-cols-[1.08fr_.92fr] gap-8 items-stretch">
+          <div className="grid lg:grid-cols-[1.08fr_.92fr] gap-8 items-start">
             <div className="relative overflow-hidden rounded-2xl border border-primary/15 shadow-xl bg-white">
               <img
                 src={flyerImage}
                 alt="ADRAC ACCA Sustainability Certification and Professional Diploma Preparation Programme"
-                className="w-full h-full min-h-[420px] object-cover"
+                className="w-full h-auto object-contain"
               />
             </div>
 
@@ -238,14 +237,6 @@ const AccaTrainingAdvert = () => {
                 >
                   Register Now <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
-                <a
-                  href="https://www.adracconsulting.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center rounded-md border border-primary-foreground/30 px-4 py-2 text-sm font-heading font-semibold hover:bg-white/10"
-                >
-                  Visit ADRAC <ExternalLink className="w-4 h-4 ml-2" />
-                </a>
               </div>
             </div>
           </div>
@@ -357,7 +348,7 @@ const AccaTrainingAdvert = () => {
             <div className="text-center py-4">
               <DialogHeader>
                 <DialogTitle className="text-xl">HAS PAYMENT BEEN MADE FOR THE ACCA SUSTAINABILITY CERTIFICATION AND PROFESSIONAL DIPLOMA PREPARATION PROGRAMME?</DialogTitle>
-                <DialogDescription>Registration reference: {registrationReference}</DialogDescription>
+                <DialogDescription>Confirm that your payment has been made.</DialogDescription>
               </DialogHeader>
               <div className="mt-6 flex flex-col sm:flex-row justify-center gap-3">
                 <Button onClick={declarePayment} disabled={declaringPayment} className="bg-primary hover:bg-primary/90">
@@ -392,23 +383,41 @@ const AccaTrainingAdvert = () => {
           {stage === "success" && (
             <div className="text-center py-2">
               <DialogHeader>
-                <DialogTitle className="text-3xl text-primary">THANK YOU!</DialogTitle>
+                <DialogTitle className="text-3xl text-primary">CONGRATULATIONS!</DialogTitle>
                 <DialogDescription className="text-base font-heading font-semibold">
-                  KINDLY SEND PROOF OF PAYMENT TO:
+                  Your payment declaration has been recorded.
                 </DialogDescription>
               </DialogHeader>
-              <div className="mt-5 flex items-center justify-center gap-2">
-                <a href="mailto:info@adracconsulting.com" className="inline-flex items-center gap-2 text-lg font-heading font-semibold text-cta hover:underline">
-                  <Mail className="w-5 h-5" /> info@adracconsulting.com
-                </a>
-                <Button type="button" size="sm" variant="outline" onClick={() => copyText("info@adracconsulting.com", "Email address", toast)}>
-                  <Copy className="w-3 h-3" />
-                </Button>
+              <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-5">
+                <p className="text-sm text-muted-foreground">Your unique registrant ID</p>
+                <div className="mt-2 flex items-center justify-center gap-2">
+                  <p className="text-xl md:text-2xl font-heading font-bold text-primary break-all">{registrationReference}</p>
+                  <Button type="button" size="sm" variant="outline" onClick={() => copyText(registrationReference, "Registrant ID", toast)}>
+                    <Copy className="w-3 h-3" />
+                  </Button>
+                </div>
               </div>
               <p className="mt-5 text-sm text-muted-foreground">
-                Your registration details have been received successfully. Kindly forward your proof of payment to the email address above for payment verification. Your registration will be confirmed after ADRAC verifies your payment.
+                Keep your registrant ID safe. Your registration is now awaiting payment verification.
               </p>
-              <p className="mt-4 text-sm font-heading font-semibold text-primary">Your registration is awaiting payment verification.</p>
+              <div className="mt-4 rounded-lg border border-amber-400/60 bg-amber-50 p-4 text-left text-sm text-amber-950">
+                <p className="font-heading font-bold">IMPORTANT:</p>
+                <p className="mt-1">
+                  Present this unique registrant ID at the registration stand at the training venue.
+                  It will be used to verify the proof of payment you made.
+                </p>
+              </div>
+              <a
+                href={`https://wa.me/2348035487820?text=${encodeURIComponent(
+                  `Hello ADRAC, I have made payment for my ACCA Sustainability Programme registration. My registrant ID is ${registrationReference}.`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-5 py-3 font-heading font-semibold text-white hover:bg-[#1ebe5d]"
+              >
+                <MessageCircle className="w-5 h-5" />
+                Send proof of payment to 08035487820
+              </a>
               <Button className="mt-6" onClick={closeRegistration}>Close</Button>
             </div>
           )}
